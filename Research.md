@@ -1,14 +1,61 @@
-Welcome to the Stryker.NET wiki! In this wiki you will find background knowledge about Stryker.NET and some technical references.
+Stryker.NET wants to be a blazing fast mutation test framework. To achieve this some research has taken place before designing the framework.
 
-### Why Stryker.NET
-Before Stryker moved to .NET there already were some mutation testing tools available for mutantion testing C# code. None seemed to be able to mutate .NET Core projects. With Stryker.NET we want to broaden the mutation test landscape. 
+## Criteria
+The framework had to conform the following criteria:
+* Be fast
+* Be able to show the exact location of the mutations to the user
+* The following mutations should be able to be made
+  * Binary mutations
+  * Boolean mutations
+  * Logical mutations
+  * Conditional mutations
+  * Unary mutations
+  * Return value mutations
 
-### Goals
-Our long term goals are:
-* Offer broad support for C# projects
-  * .NET Framework 4.6+ 
-  * .NET Core 1.0+
-* Be a blazing fast mutation test framework
+## Options
+By looking at other frameworks two options could be found regarding architectures:
+* Mutating source code ([Stryker](https://stryker-mutator.io/))
+* Mutating byte code ([PiTest](http://pitest.org/))
 
-### Info
-Stryker.NET is the result of an internship and became open-source in July 2018.
+Later another architecture was found: mutant schemata. This technique places all mutations inside if statements. Such an if statement could look like:
+``` csharp
+if(Environment.GetEnvironmentVariable("ActiveMutation") == "1") {
+  i--; // mutated code
+} else {
+  i++; // original code
+}
+```
+
+## Comparison
+For each option a seperate prototype has been created. The results showed the following pros and cons. 
+
+### Mutating source code
+Pros:
+* Exact location can be shown to users.
+
+Cons:
+* Each mutation has to be compiled seperate. So mutating is slow.
+
+### Mutating byte code
+Pros:
+* Fast
+
+Cons:
+* Mutators are difficult to create.
+* Exact location cannot be shown to users.
+
+### Mutant schemata
+Pros:
+* All mutants can be compiled at once, so mutating is fast.
+* Exact location can be shown to users.
+* Mutated assembly can be kept in memory during mutation testruns.
+
+Cons:
+* Not all mutations are possible
+  * Mutating method names
+  * Mutating access modifiers
+* Mutations cannot result in compile errors
+  * Since all mutations will compile at once, all mutations should compile correctly
+
+## Conclusion
+Mutant schemata works fastest and the exact location for every mutation can be shown to the user. Stryker.NET has chosen the path of mutant schemata. 
