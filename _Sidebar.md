@@ -1,0 +1,1 @@
+* [Mutators](https://github.com/stryker-mutator/stryker-net/blob/master/src/Stryker.Core/README.md)
